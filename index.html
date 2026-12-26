@@ -39,12 +39,12 @@ input.code{width:100%;min-height:52px;border:2px solid var(--line);border-radius
 ul{padding-left:20px;margin:12px 0}li{margin:6px 0}
 .kpi{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:12px}.kpi b{font-size:34px;line-height:1;display:block}
 .row{display:grid;grid-template-columns:86px 1fr auto auto;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:14px 0}
-.row .n{font-size:18px;font-weight:800}.bad{color:var(--bad);font-weight:700}
+.row .n small{display:block;font-size:14px;font-weight:500;color:var(--mut)}.row .n{font-size:18px;font-weight:800}.bad{color:var(--bad);font-weight:700}
 .seg{display:flex}.seg button{border-radius:0;border:2px solid var(--line);background:none;padding:6px 14px}.seg button:first-child{border-radius:10px 0 0 10px;border-right:0}.seg button:last-child{border-radius:0 10px 10px 0}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pub{min-width:120px;border:2px solid var(--line);background:none}.pub[aria-pressed=true]{background:var(--sun);color:var(--onsun);border-color:var(--sun);font-weight:700}
 .pub:disabled{opacity:.5;cursor:default}.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-@media(max-width:640px){.row{grid-template-columns:60px 1fr}.row .seg{grid-column:1}.row .seg button{padding:6px 12px}.row .pub{justify-self:end}.row .seg{grid-column:1/2;width:90px}}
+@media(max-width:640px){.row{grid-template-columns:76px 1fr}.row .seg{grid-column:1}.row .seg button{padding:6px 12px}.row .pub{justify-self:end}.row .seg{grid-column:1/2;width:90px}}
 </style></head><body><div id="app"></div>
 <script>
 {
@@ -60,7 +60,7 @@ const D={ca:{
  ankle:'Turmell o peu',knee:'Genoll',hamstring:'Isquios',groin:'Engonal o maluc',back:'Esquena',shoulder:'Espatlla',other:'Un altre lloc',
  save:'Desa',saving:'Desant…',saved:'Desat. El Vicent ja ho pot veure.',upd:'Pots corregir-ho i tornar a desar.',early:'Ho podràs registrar el dia de la sessió.',
  painT:'Si et fa mal, para.',painP:'No continuïs la sessió. Escriu al fisio o al Vicent abans de la propera.',painL:'Si va a més, para i avisa el fisio o el Vicent.',
- cT:'Abans de registrar res',c1:'Es desa si has fet la sessió, l\'esforç, els minuts i si tens dolor. El dolor és una dada de salut.',c2:'Serveix perquè el Vicent adapti la teva feina. A l\'app, només ho veu ell. Cap company hi té accés.',c3:'Surts amb un codi, no amb el teu nom. Les dades es guarden en un servidor de la Unió Europea (Supabase, Irlanda).',c4:'És voluntari. Pots veure la sessió sense acceptar i esborrar-ho tot quan vulguis.',cY:'Accepto que es desin aquestes dades',
+ cT:'Abans de registrar res',c1:'Es desa si has fet la sessió, l\'esforç, els minuts i si tens dolor. El dolor és una dada de salut.',c2:'Serveix perquè el Vicent adapti la teva feina. A l\'app, només ho veu ell. Cap company hi té accés.',c3:'A l\'app surts amb el teu nom, que només veieu tu i el Vicent. Les dades es guarden en un servidor de la Unió Europea (Supabase, Irlanda).',c4:'És voluntari. Pots veure la sessió sense acceptar i esborrar-ho tot quan vulguis.',cY:'Accepto que es desin aquestes dades',
  del:'Esborra les meves dades',del2:'Toca-ho un altre cop per esborrar-ho tot',deleted:'Dades esborrades.',out:'Surt',test:'Usuari de prova'},
 es:{
  loading:'Cargando…',codeT:'Entra con tu código',codeP:'Es el código personal que te ha pasado Vicent.',go:'Entrar',badcode:'Este código no existe. Revísalo o pídeselo a Vicent.',net:'No hay conexión. No se ha guardado nada. Vuelve a probar.',retry:'Volver a probar',
@@ -69,7 +69,7 @@ es:{
  ankle:'Tobillo o pie',knee:'Rodilla',hamstring:'Isquios',groin:'Ingle o cadera',back:'Espalda',shoulder:'Hombro',other:'Otro sitio',
  save:'Guardar',saving:'Guardando…',saved:'Guardado. Vicent ya puede verlo.',upd:'Puedes corregirlo y volver a guardar.',early:'Podrás registrarlo el día de la sesión.',
  painT:'Si te duele, para.',painP:'No sigas la sesión. Escribe al fisio o a Vicent antes de la próxima.',painL:'Si va a más, para y avisa al fisio o a Vicent.',
- cT:'Antes de registrar nada',c1:'Se guarda si has hecho la sesión, el esfuerzo, los minutos y si tienes dolor. El dolor es un dato de salud.',c2:'Sirve para que Vicent adapte tu trabajo. En la app, solo lo ve él. Ningún compañero tiene acceso.',c3:'Sales con un código, no con tu nombre. Los datos se guardan en un servidor de la Unión Europea (Supabase, Irlanda).',c4:'Es voluntario. Puedes ver la sesión sin aceptar y borrarlo todo cuando quieras.',cY:'Acepto que se guarden estos datos',
+ cT:'Antes de registrar nada',c1:'Se guarda si has hecho la sesión, el esfuerzo, los minutos y si tienes dolor. El dolor es un dato de salud.',c2:'Sirve para que Vicent adapte tu trabajo. En la app, solo lo ve él. Ningún compañero tiene acceso.',c3:'En la app sales con tu nombre, que solo veis tú y Vicent. Los datos se guardan en un servidor de la Unión Europea (Supabase, Irlanda).',c4:'Es voluntario. Puedes ver la sesión sin aceptar y borrarlo todo cuando quieras.',cY:'Acepto que se guarden estos datos',
  del:'Borrar mis datos',del2:'Toca otra vez para borrarlo todo',deleted:'Datos borrados.',out:'Salir',test:'Usuario de prueba'}};
 const t=k=>D[lang][k]??k,L=o=>esc(o[lang]);
 const F={ankle:['M8 6V60','M46 14L42 34L20 40L24 58L14 58M42 34L58 46L70 58L78 58M46 18L10 22',48,8],
@@ -135,7 +135,7 @@ function coach(){
  const real=data.players.filter(p=>!p.test).map(p=>({...p,pl:p.plan.find(x=>x.day==cday),lg:p.logs.find(x=>x.day==cday)}));
  const all=[...real,...data.players.filter(p=>p.test).map(p=>({...p,pl:p.plan.find(x=>x.day==cday),lg:p.logs.find(x=>x.day==cday)}))];
  const hi=data.sessions.find(s=>s.day==cday)?.content.target[1]+2,rank=p=>(p.test?100:0)+(p.lg?.pain?3-p.lg.pain:p.lg?.rpe>=hi?3:p.lg?5:4);
- all.sort((a,b)=>rank(a)-rank(b)||a.alias.localeCompare(b.alias,'ca',{numeric:true}));const free=real.filter(p=>!p.hold);const pub=real.filter(p=>p.pl?.published).length;
+ all.sort((a,b)=>rank(a)-rank(b)||(a.dorsal??999)-(b.dorsal??999)||a.alias.localeCompare(b.alias,'ca',{numeric:true}));const free=real.filter(p=>!p.hold);const pub=real.filter(p=>p.pl?.published).length;
  const st=p=>{const l=p.lg;if(p.hold)return '<span class="bad">Aturat</span> · cal saber com està abans de donar-li feina';if(!p.pl?.published)return '<span class="mut">Encara no la veu</span>';if(!l)return `<span class="mut">Pendent${p.consent?'':' · sense consentiment'}</span>`;
   return `${l.pain?`<span class="bad">${l.pain==2?'Dolor':'Molèstia'}: ${esc(D.ca[l.zone]||'')}</span><br>`:''}${{done:'Feta',part:'A mitges',no:'No feta'}[l.status]}${l.status!='no'?` · esforç <b class="${l.rpe>=hi?'bad':''}">${l.rpe}</b> · ${l.minutes} min · càrrega ${l.rpe*l.minutes}`:''}`};
  return `<header class="top"><div class="wrap wide"><div class="bar"><span>Vicent</span><button data-a="open">Actualitza</button></div><h1>${esc(fmt(cday))}</h1>
@@ -144,7 +144,7 @@ function coach(){
  ${pub<free.length?`<p><b>Esborrany.</b> ${free.length-pub} de ${free.length} jugadors encara no veuen la sessió. Revisa-la, tria la versió i publica.</p>`:''}
  <div class="tools"><button data-a="view" data-v="A">Mira la versió A</button><button data-a="view" data-v="B">Mira la versió B</button>${pub<free.length?`<button data-a="all" style="background:var(--sun);color:var(--onsun);font-weight:700" ${busy?'disabled':''}>Publica a tots</button>`:''}</div>
  <p class="mut" style="margin-top:12px">A: poca experiència en força. B: experiència en força.</p>${errs()}
- <div style="margin-top:14px">${all.map(p=>`<div class="row"><span class="n">${esc(p.alias)}</span><span>${st(p)}</span><span class="seg">${['A','B'].map(v=>`<button data-a="ver" data-p="${p.id}" data-v="${v}" aria-label="${esc(p.alias)} versió ${v}" aria-pressed="${p.pl?.version==v}" ${busy?'disabled':''}>${v}</button>`).join('')}</span><button class="pub" data-a="pub" data-p="${p.id}" aria-pressed="${!!p.pl?.published}" ${busy||p.hold?'disabled':''}>${p.hold?'Aturat':p.pl?.published?'Publicada':'Publica'}</button></div>`).join('')}</div>
+ <div style="margin-top:14px">${all.map(p=>`<div class="row"><span class="n">${esc(p.alias)}${p.dorsal!=null?`<small>${esc(p.dorsal)}</small>`:''}</span><span>${st(p)}</span><span class="seg">${['A','B'].map(v=>`<button data-a="ver" data-p="${p.id}" data-v="${v}" aria-label="${esc(p.alias)} versió ${v}" aria-pressed="${p.pl?.version==v}" ${busy?'disabled':''}>${v}</button>`).join('')}</span><button class="pub" data-a="pub" data-p="${p.id}" aria-pressed="${!!p.pl?.published}" ${busy||p.hold?'disabled':''}>${p.hold?'Aturat':p.pl?.published?'Publicada':'Publica'}</button></div>`).join('')}</div>
  <p class="mut" style="margin-top:14px">Càrrega = esforç × minuts. PROVA és un usuari de prova i no compta als totals.</p><button class="link" data-a="out">Surt</button></main>`}
 function draw(){document.documentElement.lang=lang;const y=scrollY;app.innerHTML=data.role=='coach'?coach():player();scrollTo(0,y)}
 async function act(fn){busy=true;err='';msg='';draw();let r;try{r=await fn();if(r?.error)err=r.error=='early'?t('early'):t('net')}catch{err=t('net')}busy=false;return !err}
