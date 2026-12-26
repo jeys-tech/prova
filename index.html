@@ -43,7 +43,7 @@ ul{padding-left:20px;margin:12px 0}li{margin:6px 0}
 .seg{display:flex}.seg button{border-radius:0;border:2px solid var(--line);background:none;padding:6px 14px}.seg button:first-child{border-radius:10px 0 0 10px;border-right:0}.seg button:last-child{border-radius:0 10px 10px 0}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pub{min-width:120px;border:2px solid var(--line);background:none}.pub[aria-pressed=true]{background:var(--sun);color:var(--onsun);border-color:var(--sun);font-weight:700}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pub:disabled{opacity:.5;cursor:default}.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 @media(max-width:640px){.row{grid-template-columns:60px 1fr}.row .seg{grid-column:1}.row .seg button{padding:6px 12px}.row .pub{justify-self:end}.row .seg{grid-column:1/2;width:90px}}
 </style></head><body><div id="app"></div>
 <script>
@@ -135,16 +135,16 @@ function coach(){
  const real=data.players.filter(p=>!p.test).map(p=>({...p,pl:p.plan.find(x=>x.day==cday),lg:p.logs.find(x=>x.day==cday)}));
  const all=[...real,...data.players.filter(p=>p.test).map(p=>({...p,pl:p.plan.find(x=>x.day==cday),lg:p.logs.find(x=>x.day==cday)}))];
  const hi=data.sessions.find(s=>s.day==cday)?.content.target[1]+2,rank=p=>(p.test?100:0)+(p.lg?.pain?3-p.lg.pain:p.lg?.rpe>=hi?3:p.lg?5:4);
- all.sort((a,b)=>rank(a)-rank(b));const pub=real.filter(p=>p.pl?.published).length;
- const st=p=>{const l=p.lg;if(!p.pl?.published)return '<span class="mut">Encara no la veu</span>';if(!l)return `<span class="mut">Pendent${p.consent?'':' · sense consentiment'}</span>`;
+ all.sort((a,b)=>rank(a)-rank(b)||a.alias.localeCompare(b.alias,'ca',{numeric:true}));const free=real.filter(p=>!p.hold);const pub=real.filter(p=>p.pl?.published).length;
+ const st=p=>{const l=p.lg;if(p.hold)return '<span class="bad">Aturat</span> · cal saber com està abans de donar-li feina';if(!p.pl?.published)return '<span class="mut">Encara no la veu</span>';if(!l)return `<span class="mut">Pendent${p.consent?'':' · sense consentiment'}</span>`;
   return `${l.pain?`<span class="bad">${l.pain==2?'Dolor':'Molèstia'}: ${esc(D.ca[l.zone]||'')}</span><br>`:''}${{done:'Feta',part:'A mitges',no:'No feta'}[l.status]}${l.status!='no'?` · esforç <b class="${l.rpe>=hi?'bad':''}">${l.rpe}</b> · ${l.minutes} min · càrrega ${l.rpe*l.minutes}`:''}`};
  return `<header class="top"><div class="wrap wide"><div class="bar"><span>Vicent</span><button data-a="open">Actualitza</button></div><h1>${esc(fmt(cday))}</h1>
  <div class="kpi"><span><b>${real.filter(p=>p.lg&&p.lg.status!='no').length} de ${pub}</b>l'han feta</span><span><b>${real.filter(p=>p.lg?.pain).length}</b>amb dolor o molèstia</span><span><b>${real.filter(p=>p.lg?.rpe>=hi).length}</b>més dur del previst</span></div></div></header>
  <main class="wrap wide">${days.length>1?`<div class="tools" style="margin:0 0 20px">${days.map(d=>`<button data-a="day" data-v="${d}" ${d==cday?'style="outline:2px solid"':''}>${esc(fmt(d))}</button>`).join('')}</div>`:''}
- ${pub<real.length?`<p><b>Esborrany.</b> ${real.length-pub} de ${real.length} jugadors encara no veuen la sessió. Revisa-la, tria la versió i publica.</p>`:''}
- <div class="tools"><button data-a="view" data-v="A">Mira la versió A</button><button data-a="view" data-v="B">Mira la versió B</button>${pub<real.length?`<button data-a="all" style="background:var(--sun);color:var(--onsun);font-weight:700" ${busy?'disabled':''}>Publica a tots</button>`:''}</div>
+ ${pub<free.length?`<p><b>Esborrany.</b> ${free.length-pub} de ${free.length} jugadors encara no veuen la sessió. Revisa-la, tria la versió i publica.</p>`:''}
+ <div class="tools"><button data-a="view" data-v="A">Mira la versió A</button><button data-a="view" data-v="B">Mira la versió B</button>${pub<free.length?`<button data-a="all" style="background:var(--sun);color:var(--onsun);font-weight:700" ${busy?'disabled':''}>Publica a tots</button>`:''}</div>
  <p class="mut" style="margin-top:12px">A: poca experiència en força. B: experiència en força.</p>${errs()}
- <div style="margin-top:14px">${all.map(p=>`<div class="row"><span class="n">${esc(p.alias)}</span><span>${st(p)}</span><span class="seg">${['A','B'].map(v=>`<button data-a="ver" data-p="${p.id}" data-v="${v}" aria-label="${esc(p.alias)} versió ${v}" aria-pressed="${p.pl?.version==v}" ${busy?'disabled':''}>${v}</button>`).join('')}</span><button class="pub" data-a="pub" data-p="${p.id}" aria-pressed="${!!p.pl?.published}" ${busy?'disabled':''}>${p.pl?.published?'Publicada':'Publica'}</button></div>`).join('')}</div>
+ <div style="margin-top:14px">${all.map(p=>`<div class="row"><span class="n">${esc(p.alias)}</span><span>${st(p)}</span><span class="seg">${['A','B'].map(v=>`<button data-a="ver" data-p="${p.id}" data-v="${v}" aria-label="${esc(p.alias)} versió ${v}" aria-pressed="${p.pl?.version==v}" ${busy?'disabled':''}>${v}</button>`).join('')}</span><button class="pub" data-a="pub" data-p="${p.id}" aria-pressed="${!!p.pl?.published}" ${busy||p.hold?'disabled':''}>${p.hold?'Aturat':p.pl?.published?'Publicada':'Publica'}</button></div>`).join('')}</div>
  <p class="mut" style="margin-top:14px">Càrrega = esforç × minuts. PROVA és un usuari de prova i no compta als totals.</p><button class="link" data-a="out">Surt</button></main>`}
 function draw(){document.documentElement.lang=lang;const y=scrollY;app.innerHTML=data.role=='coach'?coach():player();scrollTo(0,y)}
 async function act(fn){busy=true;err='';msg='';draw();let r;try{r=await fn();if(r?.error)err=r.error=='early'?t('early'):t('net')}catch{err=t('net')}busy=false;return !err}
@@ -169,7 +169,7 @@ app.addEventListener('click',async e=>{
  const p=data.players?.find(p=>p.id==b.dataset.p),pl=p?.plan.find(x=>x.day==cday);
  if(a=='ver')return setplan([[p,v,!!pl?.published]]);
  if(a=='pub')return setplan([[p,pl?.version||'A',!pl?.published]]);
- if(a=='all')return setplan(data.players.filter(p=>!p.test).map(p=>[p,p.plan.find(x=>x.day==cday)?.version||'A',true]));
+ if(a=='all')return setplan(data.players.filter(p=>!p.test&&!p.hold).map(p=>[p,p.plan.find(x=>x.day==cday)?.version||'A',true]));
 });
 const boot=()=>{code=(location.hash.slice(1)||store.get('pf-code')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');open()};
 addEventListener('hashchange',boot);boot();
