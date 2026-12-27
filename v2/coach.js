@@ -172,6 +172,7 @@ function card(){
   ${tellBox(p)}
   ${swapBox(p)}
   <section class="sec"><h2>Perfil</h2><p class="mut sm">Només ho veus tu. Escriu-hi el mínim: és informació de salut.</p>${[['goal','Què ha de millorar'],['avoid','Què ha d\'evitar'],['gear','Material que té']].map(([k,n])=>`<label class="f">${n}<textarea class="t" rows="2" data-e="pf" data-k="${k}">${esc(pr[k])}</textarea></label>`).join('')}<label class="f">Dolor: segueix fins a<select data-e="pf" data-k="pain_max">${[0,1,2,3,4,5].map(n=>`<option ${n==(pr.pain_max??2)?'selected':''}>${n}</option>`).join('')}</select></label><label class="f">Dolor: para i avisa a partir de<select data-e="pf" data-k="pain_stop">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${n==(pr.pain_stop??5)?'selected':''}>${n}</option>`).join('')}</select></label><label class="f">Exercicis preventius: segueix fins a<select data-e="pf" data-k="pain_iso">${['',1,2,3,4,5].map(n=>`<option value="${n}" ${n==(pr.pain_iso??'')?'selected':''}>${n||'igual que la resta'}</option>`).join('')}</select></label><p class="mut sm">Entremig, l'app li diu que adapti l'exercici i surt a «Per mirar». Si ha de parar, també s'aturen les seves sessions pendents.</p><button data-a="psave" style="margin-top:10px" ${busy?'disabled':''}>Desa el perfil</button>${msg?`<p class="done" role="status">${esc(msg)}</p>`:''}</section>
+  ${p.demo||p.pin==null?'':`<section class="sec"><h2>PIN del jugador</h2><p class="mut sm">${p.pin?'Té PIN propi. Si l\'ha oblidat, treu-l\'hi: haurà d\'entrar amb el seu enllaç i posar-se\'n un de nou.':'Encara no té PIN. Entra amb el seu enllaç personal i se\'l posa ell.'}</p>${p.pin?`<button class="link" data-a="ppin" ${busy?'disabled':''}>${C.sure=='pp'+p.id?'Confirma: treu-li el PIN':'Treu-li el PIN'}</button>`:''}</section>`}
   <section class="sec"><h2>Com ho llegeix</h2><div class="chips" style="margin-top:10px">${[['short','Textos curts'],['pvx','Preventius sense text']].map(([k,n])=>`<button class="o" data-a="look" data-v="${k}" aria-pressed="${!!p.look?.includes(k)}" ${busy?'disabled':''}>${n}</button>`).join('')}</div><p class="mut sm">Textos curts: una o dues paraules en lloc de frases. Preventius sense text: només número, dibuix i temps.</p></section>
   <section class="sec"><h2>Bàsquet pel seu compte</h2><p class="mut sm">Cardio extensiu opcional. Suma a la càrrega i no substitueix cap sessió. Si l'apagues, l'app no el convida a jugar.</p><button data-a="court" aria-pressed="${!!p.court_ok}" ${busy?'disabled':''}>${p.court_ok?'Pista oberta':'Pista tancada'}</button>${(p.free||[]).slice(-6).reverse().map(f=>`<div class="lg"><span class="mut sm">${esc(fmt(f.day))}</span><br>${f.who=='solo'?'Sol':'En grup'} · ${+f.minutes} min · esforç ${+f.rpe} · càrrega ${f.rpe*f.minutes}</div>`).join('')}</section>
   ${prevLn(p)}
@@ -202,7 +203,7 @@ async function saveS(pid,day,kind,content,coach_note,published){
   const p=pById(pid);if(!await act(()=>co('save',{person:pid,day,kind,content:dehydrate(cp(content)),coach_note,published})))return false;
   p.sessions=p.sessions.filter(s=>s.day!=day);p.sessions.push({day,kind,content:cp(content),coach_note,published,ready:readyC({kind,content})});p.sessions.sort((a,b)=>a.day<b.day?-1:1);return true}
 async function coachAct(a,v,b){
-  if(!['edoff','edel','hold','copy','puball','askok','ccard'].includes(a))C.sure='';if(a!='esave'&&a!='copy'&&a!='psave')msg='';
+  if(!['edoff','edel','hold','copy','puball','askok','ccard','ppin'].includes(a))C.sure='';if(a!='esave'&&a!='copy'&&a!='psave')msg='';
   const twice=k=>{if(C.sure==k){C.sure='';return true}C.sure=k;draw();return false},e=C.ed,B=e?.content.blocks?.[b.dataset.b],X=B?.items[b.dataset.i],dirty=()=>{e.dirty=true;err='';draw()};
   if(a=='tab'){if(e?.dirty&&!twice('edoff'))return;tab=v;C.ed=C.who=null;err='';return draw(true)}
   if(a=='team'){if(e?.dirty&&!twice('edoff'))return;C.demo=v=='1';store.set('pf-demo',C.demo?'1':null);C.ed=C.who=null;C.off=0;err='';return draw(true)}
@@ -247,6 +248,7 @@ async function coachAct(a,v,b){
   if(a=='copy'){const pid=+(e.cpp||e.p),day=e.cpd||add(e.day,1),q=pById(pid);if(sOf(q,day)&&!twice('copy'))return;
     if(await saveS(pid,day,e.kind,e.content,'',false))msg=`Copiada a ${q.alias}, ${fmt(day)}, com a esborrany.`;return draw()}
   if(a=='hold'){if(!twice('hold'))return;const p=pById(C.who),h=v=='1';if(await act(()=>co('hold',{person:p.id,hold:h}))){p.hold=h;await resync()}return draw()}
+  if(a=='ppin'){const p=pById(C.who),k='pp'+p.id;if(C.sure!=k){C.sure=k;return draw()}C.sure='';if(await act(()=>co('ppin',{person:p.id})))p.pin=false;return draw()}
   if(a=='look'){const p=pById(C.who),set=(p.look||[]).includes(v)?p.look.filter(i=>i!=v):[...(p.look||[]),v];if(await act(()=>co('look',{person:p.id,set})))p.look=set;return draw()}
   if(a=='court'){const p=pById(C.who),ok=!p.court_ok;if(await act(()=>co('court_ok',{person:p.id,ok})))p.court_ok=ok;return draw()}
   if(a=='swo'){C.swo=C.swo==C.who?null:C.who;return draw()}

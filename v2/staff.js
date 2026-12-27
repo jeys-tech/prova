@@ -11,7 +11,7 @@ function net0(){try{leave()}catch{}closeAll();P.ok=null;P.later=false;P.off=0;ta
 // Prova del PF: una còpia de la rutina d'un jugador en un usuari a part. Pot fer-ho tot, i avançar els dies
 const trialBar=()=>`<div class="demo tri"><p>Fas de <b>${esc(data.trial)}</b>. No toca el seu usuari.</p>${data.trial_note?`<p class="sm">${esc(data.trial_note)}</p>`:''}<div class="chips">${data.ask?`<button data-a="trok" ${busy?'disabled':''}>Dona't l'OK</button>`:''}<button data-a="trnext" ${busy?'disabled':''}>Dia següent</button><button data-a="trend">Acaba</button></div></div>`;
 async function trialOn(pid){if(await act(async()=>{const r=await rpc('pf2_coach',{p_action:'trial',p:{person:pid}});if(!r.error){net0();store.set('pf-okseen',null);store.set('pf-back',code);code=r.code}return r}))return openApp();draw()}
-function trialOff(){net0();store.set('pf-okseen',null);code=store.get('pf-back')||'';store.set('pf-back',null);store.set('pf-code',code||null);data=null;return code?openApp():login()}
+function trialOff(){net0();store.set('pf-okseen',null);code=store.get('pf-back')||'';store.set('pf-back',null);store.set('pf2-code',code||null);data=null;return code?openApp():login()}
 async function trialAct(a){if(a=='trend')return trialOff();if(await act(()=>pl(a=='trok'?'trial_ok':'trial_next'))){closeAll();P.ok=null;P.nd=0;await resync()}return draw(true)}
 // Entrada de l'staff: una sola porta, es tria el càrrec i es posa el PIN personal
 const DOOR={gate:null,list:null,who:null,err:'',hint:''};

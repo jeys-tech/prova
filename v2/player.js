@@ -74,12 +74,12 @@ setInterval(()=>{const e=document.getElementById('rqc');if(!e||document.hidden)r
 function pToday(){
   const s=ses(data.today),nx=data.sessions.find(x=>x.day>data.today&&x.kind!='rest');
   const nxt=nx?`<section class="sec"><h2>${t('next')}</h2>${dayRow(nx)}</section>`:'';
-  if(!s)return header(esc(fmt(data.today)),t('none'))+`<main class="wrap">${painCard()}${rpeBox()}${acheCard(s)}${waitBox()}${intro()}${nextBox()}${todo()}${prevBox()}${nxt||`<p>${t('noneP')}</p>`}${freeBox()}</main>`;
+  if(!s)return header(esc(fmt(data.today)),t('none'))+`<main class="wrap">${painCard()}${rpeBox()}${acheCard(s)}${waitBox()}${intro()}${nextBox()}${todo()}${prevBox()}${nxt||`<p>${t('noneP')}</p>`}${freeBox()}${pinAsk()}</main>`;
   const c=s.content;
-  if(s.kind=='rest')return header(esc(fmt(data.today)),t('restT'))+`<main class="wrap"><p>${c.note?L(c.note):t('restP')}</p>${painCard()}${rpeBox()}${waitBox()}${nextBox()}${todo()}${prevBox()}${nxt}${freeBox()}</main>`;
+  if(s.kind=='rest')return header(esc(fmt(data.today)),t('restT'))+`<main class="wrap"><p>${c.note?L(c.note):t('restP')}</p>${painCard()}${rpeBox()}${waitBox()}${nextBox()}${todo()}${prevBox()}${nxt}${freeBox()}${pinAsk()}</main>`;
   const prog=store.get('pf-go-'+data.alias+s.day);
   return header(esc(fmt(data.today)),esc(sName(s)),facts(c)+(s.log||s.sent?`<p style="margin-top:16px;font-weight:600">✓ ${t('logged')}</p>`:s.none?'':`<button class="main" data-a="go" data-v="${s.day}">${prog?t('resume'):t('start')}</button>`))
-  +`<main class="wrap">${painCard()}${rpeBox()}${acheCard(s)}${waitBox()}${intro()}${nextBox()}${s.log?summary(s):''}${todo()}<div class="sec"></div>${s.lite?`<p class="card warn">${t('lite')}</p>`:''}${s.none?'':briefC(c)+body(c)}${extra(s)}<p class="card">${t('stop')}</p>${data.physio&&data.consent&&!data.offline?`<button class="link" data-a="msgs">? ${t('dbB')}</button>`:''}${s.log||data.offline?'':`<button class="main" data-a="form" data-v="${s.day}">${t('log')}</button>`}${prevBox()}${nxt}${freeBox()}</main>`;
+  +`<main class="wrap">${painCard()}${rpeBox()}${acheCard(s)}${waitBox()}${intro()}${nextBox()}${s.log?summary(s):''}${todo()}<div class="sec"></div>${s.lite?`<p class="card warn">${t('lite')}</p>`:''}${s.none?'':briefC(c)+body(c)}${extra(s)}<p class="card">${t('stop')}</p>${data.physio&&data.consent&&!data.offline?`<button class="link" data-a="msgs">? ${t('dbB')}</button>`:''}${s.log||data.offline?'':`<button class="main" data-a="form" data-v="${s.day}">${t('log')}</button>`}${prevBox()}${nxt}${freeBox()}${pinAsk()}</main>`;
 }
 const summary=s=>{const l=s.log;return `<div class="card"><b>${t(l.status)}</b>${l.sets?` · ${+l.sets.d} ${t('gof')} ${+l.sets.t} ${t('xSets')}`:''}${l.status=='no'?'':` · ${l.rpe!=null?`${t('q2').split(' ')[0]} ${+l.rpe}`:t('rqS')} · ${+l.minutes} ${t('min')}`} · ${l.pain?`<span class="badc">${t('p'+l.pain)}${l.pain_n!=null?` ${+l.pain_n}/10`:''}: ${t(l.zone)}</span>`:t('q4').replace(/[¿?]/g,'')+': '+t('p0').toLowerCase()}<br>${l.sets?.r?.length?`<details><summary>${t('hvD')}</summary>${setList(l.sets.r,t('hvT'))}</details>`:''}${gap(data.today,s.day)<=7?`<button class="link" data-a="form" data-v="${s.day}">${t('edit')}</button>`:''}</div>`};
 const dayRow=s=>{const st=s.kind=='rest'?'':s.log?`<span class="okc">✓ ${t('logged')}</span>`:s.day<data.today?`<span class="mut">${t('miss')}</span>`:'';
@@ -123,11 +123,16 @@ const msgSend=(k,pre='')=>sendBox(k,()=>pl('msg',{body:(pre+(M[k]||'').trim()).s
 const msgBox=h=>data.physio&&!data.offline?`<section class="sec" id="msg">${h===0?'':`<h2>${t('wM')}</h2>`}${thread(data.msgs||[],m=>m.kind=='player',m=>m.kind=='player'?t('me1')+(TO.indexOf(m.dest)>0&&data[m.dest]?` · ${t('mOnly').toLowerCase()} ${data[m.dest]}`:''):m.kind=='pf'?data.pf||'PF':data.physio)}${data.consent?`<b class="f">${t('mTo')}</b>${toRow()}${writeBox('p',t('mH'),'msg',t('mS'))}`:''}</section>`:'';
 const msgPage=()=>header('',t('wM'))+`<main class="wrap"><button class="link" data-a="back">← ${t('back1')}</button>${msgBox(0)}</main>`;
 async function readMsgs(){if(!unread())return;const x=data.msgs.filter(m=>m.kind!='player'&&!m.seen_player);try{if((await pl('seen'))?.ok)x.forEach(m=>m.seen_player=true)}catch{}}
+// PIN propi: per entrar des del vestidor sense l'enllaç
+const pinCan=()=>data.consent&&!data.trial&&!data.demo&&!data.sim&&!data.offline&&data.pin!=null;
+const pinBox=()=>pinCan()?`<section class="sec" id="mypins"><h2>${t('pT')}</h2><p>${t('pP')}</p>${data.pin?`<p class="mut sm">${t('pHas')}</p>`:''}<form id="mypin"><label class="f">${t('vPin')}<input class="t code" id="mypinv" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label>${M.pin?`<p class="${M.pin=='ok'?'done':'err'}" role="status">${M.pin=='ok'?t('pOk'):esc(M.pin)}</p>`:''}<button class="main" ${busy?'disabled':''}>${t('pS')}</button></form></section>`:'';
+const pinAsk=()=>pinCan()&&data.intake&&!data.pin?`<button class="simb sec" data-a="pingo"><span>${ball()}</span><span><b>${t('pC')}</b><small>${t('pCP')}</small></span>→</button>`:'';
+async function pinSave(){if(busy)return;const pin=document.getElementById('mypinv').value.trim();M.pin=null;let r;if(!/^\d{6}$/.test(pin)){M.pin=t('pW');return draw()}busy=true;try{r=await pl('pin',{pin})}catch{}busy=false;if(r?.ok){data.pin=true;phone.save(data)}M.pin=r?.ok?'ok':r?.error=='weak'?t('pW'):t('net');draw()}
 function pMe(){
   const g=game(),pc=g.next?Math.round((g.b-STEPS[g.lv])/(g.next-STEPS[g.lv])*100):100,tw=data.teamweek;
   return (data.config.game&&!data.offline?header('',meName(),`<div class="lvl sb" style="margin-top:12px"><span class="num">${g.b}</span><div><b>${D[lang].L[g.lv]} · ${t('baskets')}</b><div class="track"><i style="width:${pc}%"></i></div>${g.next?`${g.next-g.b} ${t('toNext')} ${D[lang].L2[g.lv+1]}`:''}</div></div>${balls(monday(data.today))}`):header('',meName()))
   +`<main class="wrap">${data.offline?todo():''}${data.config.game&&!data.offline?`<div class="three"><div><span class="num">${g.st}</span>${t('streak')}</div>${tw?`<div style="grid-column:span 2"><span class="num">${+tw.done}/${+tw.total}</span>${t('teamG')}</div>`:''}</div>${tw?`<p class="mut sm" style="margin-top:8px">${+tw.done}/${+tw.total} ${t('teamGP')}</p>`:''}`:''}
-  ${numBox()}${daysBox()}${msgBox()}${focusBox()}${data.config.game&&!data.offline?`<details class="sec"><summary><b>${t('game')}</b></summary><ul>${[1,2,3,4,5].map(i=>`<li>${t('g'+i)}</li>`).join('')}</ul></details>`:''}
+  ${numBox()}${daysBox()}${pinBox()}${msgBox()}${focusBox()}${data.config.game&&!data.offline?`<details class="sec"><summary><b>${t('game')}</b></summary><ul>${[1,2,3,4,5].map(i=>`<li>${t('g'+i)}</li>`).join('')}</ul></details>`:''}
   ${data.wellness.length?`<section class="sec"><h2>${t('mywell')}</h2><table><tr><th></th>${WELL.map(k=>`<th>${t(k)}</th>`).join('')}</tr>${data.wellness.slice(-6).reverse().map(w=>`<tr><td>${esc(dm(w.day))}</td>${WELL.map(k=>`<td>${+w[k]}</td>`).join('')}</tr>`).join('')}</table></section>`:''}
   <section class="sec thr"><div><h2>${t('thT')}</h2><p class="mut sm">${t('thP')}</p></div>${kitSw()}</section>
   <section class="sec"><h2>${t('homeT')}</h2><p>${t('homeP')}</p></section>
@@ -186,7 +191,8 @@ const pl=(action,p={})=>data.sim?Promise.resolve({ok:true}):rpc('pf2_player',{p_
 async function playerAct(a,v,b){
   if(a!='erase')P.sure=false;
   if(a=='intro'){store.set('pf-intro','1');return draw()}
-  if(a=='tab'){tab=v;closeAll();P.off=0;M.ok=M.err=null;draw(true);if(v=='me')readMsgs();return}
+  if(a=='pingo'){tab='me';closeAll();M.pin=null;draw(true);document.getElementById('mypins')?.scrollIntoView();return}
+  if(a=='tab'){tab=v;closeAll();P.off=0;M.ok=M.err=M.pin=null;draw(true);if(v=='me')readMsgs();return}
   if(a=='off'){P.off+=+v;return draw()}
   if(a=='open'){P.open=v;return draw(true)}
   if(a=='back'){if(P.msg){P.msg=false;M.ok=M.err=null;return draw(P.msgY||0)}if(P.formDay&&P.fromGo==P.formDay){const d=P.fromGo;closeAll();return begin(d)}if(P.formDay&&P.open){P.formDay=P.form=null;err=''}else closeAll();return draw(true)}

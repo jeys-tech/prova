@@ -180,3 +180,4 @@ h2+.sb{margin-top:10px}
 .cwait{border:3px solid var(--bad,#b3261e);border-radius:12px;padding:12px;margin:12px 0}.cwait b{font-size:20px}.cwait p{margin-top:4px}
 .mi{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;border-top:1px solid var(--line)}.mob .mi details{border-top:0}.mi .tm{min-height:44px;margin-top:14px;background:var(--dk);color:#fff;padding:4px 12px}.mob .mi summary{grid-template-columns:72px 1fr 20px}.mob .mi .fig{width:72px}.hotc{border:3px solid var(--sun)}#rqc{font-size:26px}
 .fig .cb{stroke:var(--sun);stroke-width:2.500}
+.vest .brand img{width:96px;height:96px;border-radius:18px;padding:8px}.vest h1{margin-top:14px}.sq .meu{outline:3px solid var(--sun);outline-offset:-3px}.sq small{font-weight:600}#hpin{max-width:420px;margin-top:12px}#hpin .jy{width:120px;display:block;margin:0 auto 10px}#hpinv,#mypinv{letter-spacing:.4em;text-align:center}#mypin{max-width:420px}
