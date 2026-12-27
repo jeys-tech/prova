@@ -1,5 +1,5 @@
 // Guarda la pàgina al mòbil perquè s'obri sense cobertura. Primer prova la xarxa. No desa mai cap dada de ningú.
-const N='pf-v11',F=['./','index.html','app.css?v=11','figs.js?v=11','core.js?v=11','player.js?v=11','coach.js?v=11','dies.js?v=11','sessio.js?v=11','staff.js?v=11','start.js?v=11','exercicis.json?v=11','icon.png','icon-512.png','escut.png','escut-blanc.png','manifest.json','fonts/barlow-latin-400-normal.woff2','fonts/barlow-latin-600-normal.woff2','fonts/barlow-condensed-latin-700-normal.woff2'];
+const N='pf-v12',F=['./','index.html','app.css?v=12','figs.js?v=12','core.js?v=12','player.js?v=12','coach.js?v=12','dies.js?v=12','sessio.js?v=12','staff.js?v=12','start.js?v=12','exercicis.json?v=12','icon.png','icon-512.png','escut.png','escut-blanc.png','manifest.json','fonts/barlow-latin-400-normal.woff2','fonts/barlow-latin-600-normal.woff2','fonts/barlow-condensed-latin-700-normal.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(N).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('pf-v')&&x!=N).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

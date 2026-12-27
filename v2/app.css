@@ -178,3 +178,5 @@ h2+.sb{margin-top:10px}
 .hl{margin:8px 0 0;padding-left:22px}.hl li{margin:0 0 10px}.go.hv.man .mid{justify-content:flex-start;overflow:auto}.go.hv .mob summary{color:inherit}.big1{font-size:64px;line-height:1;margin:8px 0}.big1 small{font-size:22px}
 .go.hv .mob{text-align:left;width:100%}
 .cwait{border:3px solid var(--bad,#b3261e);border-radius:12px;padding:12px;margin:12px 0}.cwait b{font-size:20px}.cwait p{margin-top:4px}
+.mi{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;border-top:1px solid var(--line)}.mob .mi details{border-top:0}.mi .tm{min-height:44px;margin-top:14px;background:var(--dk);color:#fff;padding:4px 12px}.mob .mi summary{grid-template-columns:72px 1fr 20px}.mob .mi .fig{width:72px}.hotc{border:3px solid var(--sun)}#rqc{font-size:26px}
+.fig .cb{stroke:var(--sun);stroke-width:2.500}
